@@ -15,6 +15,7 @@ import {
   sliceSpeechChunkFromWord,
   type SpeechSentenceChunk,
 } from './clinicalSpeechNormalizer';
+import { markdownToSpeechText } from './clinicalMarkdown';
 import {
   isAndroidNativeTtsSupported,
   nativeStartMediaSession,
@@ -1185,12 +1186,14 @@ export function speakClinicalPassage(params: {
   pageNumber?: number;
   prefs: SpeechPreferences;
   maskCloze?: boolean;
+  stripMarkdown?: boolean;
   mediaContext?: SpeechMediaContext;
   onStatusChange?: (snap: SpeechStatusSnapshot) => void;
   onComplete?: () => void;
   onUnavailable?: (reason: string, canOpenAndroidSettings: boolean) => void;
 }): SpeechSessionHandle {
-  const rawSentences = splitTextIntoSpeechSegments(params.text);
+  const sourceText = params.stripMarkdown ? markdownToSpeechText(params.text) : params.text;
+  const rawSentences = splitTextIntoSpeechSegments(sourceText);
 
   const chunks: SpeechSentenceChunk[] = [];
   for (let i = 0; i < rawSentences.length; i++) {
